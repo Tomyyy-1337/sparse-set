@@ -1,0 +1,11 @@
+[package]
+name = "sparse-set"
+version = "0.1.0"
+edition = "2024"
+authors = ["Tom Paßberg"]
+description = "A dynamic sparse set implementation in Rust. Allows for fast iteration, insertion, and removal of sparse elements."
+license = "MIT OR Apache-2.0"
+categories = ["data-structures", "collections"]
+keywords = ["sparse", "set", "dynamic", "map", "unordered"]
+
+[dependencies]
