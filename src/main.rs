@@ -1,21 +1,22 @@
-use std::time::Instant;
+use std::{collections::HashSet, time::Instant};
 use sparse_set::SparseSet;
 
 fn main() {
-    println!("Benchmarking SparseSet vs Vec and HashMap");
+    println!("Stride of 1000, 10_000 elements:");
+    let indexes = (0..10_000).map(|i| i * 1000);
+    bench_all(indexes.clone());
 
-    let indexes = (0..1000).map(|i| i * 9)
+    println!("Mixed strides(1, 3, 5, 1000)");
+    let indexes = (0..100).map(|i| i * 1000)
         .chain(
-            (10_000..11_000).map(|i| i * 3)
+            (100_000..101_000).map(|i| i * 3)
         )
         .chain(
-            (50_000..51_000).map(|i| i * 5)
+            (500_000..510_000).map(|i| i * 5)
         )
         .chain(
             (1_000_000..1_010_000).map(|i| i)
         );
-
-
     bench_all(indexes);
 
 }
@@ -45,6 +46,15 @@ fn bench_all(
         |map| map.values().sum(),
         |map, i| map.remove(&i),
         "HashMap"
+    );
+    bench(
+        indexes.clone(),
+        || SparseSet::<usize, 32>::new(),
+        |sparse_set, i, v| {sparse_set.insert(i, v);},
+        |sparse_set, i| sparse_set.get(i),
+        |sparse_set| sparse_set.values().sum(),
+        |sparse_set, i| sparse_set.remove(i),
+        "SparseSet - 32"
     );
     bench(
         indexes.clone(),
@@ -130,7 +140,7 @@ fn bench<T>(
         let sum_start = Instant::now();
         let sum: usize = f_sum(&container);
         let sum_end = Instant::now();
-        assert_eq!(sum, indexes.clone().sum());
+        assert_eq!(sum, indexes.clone().collect::<HashSet<usize>>().iter().sum());
         sum_duration += sum_end - sum_start;
         let remove_start = Instant::now();
         for i in indexes.clone() {
@@ -139,7 +149,7 @@ fn bench<T>(
         let remove_end = Instant::now();
         remove_duration += remove_end - remove_start;
     }
-    println!("{:20}: Init time: {:12?}; Insert time: {:12?}; Get time: {:12?}; Sum time: {:12?}; Remove time: {:10?}",
+    println!("{:20}: Init time: {:12?}; Insert time: {:12?}; Get time: {:12?}; Iter time: {:12?}; Remove time: {:10?}",
         name,
         init_duration / iterations,
         insert_duration / iterations,

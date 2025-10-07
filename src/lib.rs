@@ -148,14 +148,11 @@ impl<T, const PAGE_SIZE: usize> SparseSet<T, PAGE_SIZE> {
         self.dense.len()
     }
 
-    /// Clears the sparse set, removing all values
-    pub fn clear(&mut self) {
-        self.sparse.iter_mut().for_each(|page| {
-            if let Some(page_vec) = page {
-                page_vec.iter_mut().for_each(|entry| *entry = None);
-            }
-        });
-        self.dense.clear();
+    /// Clears the sparse set and returns all stored elements as a Vec
+    pub fn clear(&mut self) -> Vec<T> {
+        self.sparse.clear();
+        self.keys.clear();
+        std::mem::take(&mut self.dense)
     }
 }
 
@@ -229,7 +226,8 @@ mod tests {
         set.insert(2, 20);
         set.insert(3, 30);
         assert_eq!(set.len(), 3);
-        set.clear();
+        let data = set.clear();
+        assert_eq!(data, vec![10, 20, 30]);
         assert_eq!(set.len(), 0);
         assert!(set.get(1).is_none());
         assert!(set.get(2).is_none());
